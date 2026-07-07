@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -8,6 +8,40 @@ import { Phone, Mail, MapPin, Send } from "lucide-react";
 import { FaInstagram } from "react-icons/fa";
 
 export function ContactSection() {
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    message: ''
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleWhatsAppSubmit = (e) => {
+    e.preventDefault();
+    
+    // Construct the WhatsApp message
+    const { firstName, lastName, email, message } = formData;
+    const name = `${firstName} ${lastName}`.trim();
+    
+    let text = "";
+    if (name) text += `Name: ${name}\n`;
+    if (email) text += `Email: ${email}\n\n`;
+    if (message) text += `Message:\n${message}`;
+    
+    const encodedText = encodeURIComponent(text);
+    const whatsappNumber = "918828077988"; // User's number from the page
+    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedText}`;
+    
+    window.open(whatsappUrl, '_blank');
+  };
+
   return (
     <Section id="contact" className="bg-[#050505] relative overflow-hidden pt-24 pb-32">
       {/* Background elements */}
@@ -85,29 +119,29 @@ export function ContactSection() {
           >
             <Card hover={false} className="p-8 md:p-10 border-white/10 shadow-2xl relative bg-[#0a0a0a]/80 backdrop-blur-3xl lg:-mt-4">
               <h3 className="text-2xl font-bold text-white mb-6">Send me a message</h3>
-              <form className="flex flex-col gap-5" onSubmit={(e) => e.preventDefault()}>
+              <form className="flex flex-col gap-5" onSubmit={handleWhatsAppSubmit}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="flex flex-col gap-2">
                     <label className="text-sm font-semibold text-muted">First Name</label>
-                    <input type="text" placeholder="John" className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3.5 text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all placeholder:text-muted/50 font-medium" />
+                    <input type="text" name="firstName" value={formData.firstName} onChange={handleChange} placeholder="John" className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3.5 text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all placeholder:text-muted/50 font-medium" />
                   </div>
                   <div className="flex flex-col gap-2">
                     <label className="text-sm font-semibold text-muted">Last Name</label>
-                    <input type="text" placeholder="Doe" className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3.5 text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all placeholder:text-muted/50 font-medium" />
+                    <input type="text" name="lastName" value={formData.lastName} onChange={handleChange} placeholder="Doe" className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3.5 text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all placeholder:text-muted/50 font-medium" />
                   </div>
                 </div>
                 
                 <div className="flex flex-col gap-2">
                   <label className="text-sm font-semibold text-muted">Email Address</label>
-                  <input type="email" placeholder="john@example.com" className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3.5 text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all placeholder:text-muted/50 font-medium" />
+                  <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3.5 text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all placeholder:text-muted/50 font-medium" />
                 </div>
                 
                 <div className="flex flex-col gap-2">
                   <label className="text-sm font-semibold text-muted">Message</label>
-                  <textarea rows={5} placeholder="Tell me about your project..." className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3.5 text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all resize-none placeholder:text-muted/50 font-medium"></textarea>
+                  <textarea name="message" value={formData.message} onChange={handleChange} rows={5} placeholder="Tell me about your project..." className="w-full bg-[#111] border border-white/10 rounded-lg px-4 py-3.5 text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all resize-none placeholder:text-muted/50 font-medium"></textarea>
                 </div>
                 
-                <Button variant="glow" size="lg" className="w-full mt-4 gap-2 group text-base h-14">
+                <Button type="submit" variant="glow" size="lg" className="w-full mt-4 gap-2 group text-base h-14">
                   Send Message <Send size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                 </Button>
               </form>
